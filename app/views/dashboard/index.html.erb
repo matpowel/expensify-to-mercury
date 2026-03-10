@@ -1,0 +1,97 @@
+<h1 style="font-size:28px;margin-bottom:24px;">Dashboard</h1>
+
+<% unless current_user.fully_configured? %>
+  <div style="background:#fff3cd;color:#856404;border:1px solid #ffc107;padding:16px;border-radius:8px;margin-bottom:24px;">
+    <strong>⚠ Setup Required</strong> — Please configure your
+    <%= link_to "Expensify and Mercury credentials", edit_user_path(current_user) %>
+    to start syncing expenses.
+  </div>
+<% end %>
+
+<!-- Stats cards -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;">
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;">
+    <div style="font-size:36px;font-weight:bold;color:#1a1a2e;"><%= @total_count %></div>
+    <div style="color:#666;margin-top:4px;">Total Expenses</div>
+  </div>
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;">
+    <div style="font-size:36px;font-weight:bold;color:#28a745;"><%= @synced_count %></div>
+    <div style="color:#666;margin-top:4px;">Synced to Mercury</div>
+  </div>
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;">
+    <div style="font-size:36px;font-weight:bold;color:#ffc107;"><%= @pending_count %></div>
+    <div style="color:#666;margin-top:4px;">Pending Sync</div>
+  </div>
+</div>
+
+<!-- Sync actions -->
+<div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:32px;">
+  <h2 style="font-size:20px;margin-bottom:16px;">Sync Expenses</h2>
+
+  <% if @last_sync %>
+    <p style="color:#666;margin-bottom:16px;">
+      Last sync: <strong><%= @last_sync.completed_at.strftime("%B %d, %Y at %I:%M %p") %></strong>
+      — <%= @last_sync.expenses_synced %> synced, <%= @last_sync.expenses_failed %> failed
+    </p>
+  <% end %>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <% if current_user.fully_configured? %>
+      <%= button_to "↓ Sync from Expensify", from_expensify_syncs_path,
+            method: :post,
+            style: "background:#1a1a2e;color:#fff;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:15px;",
+            data: { confirm: "This will fetch new expenses from Expensify and upload them to Mercury. Continue?" } %>
+    <% end %>
+
+    <% if @pending_count > 0 && current_user.mercury_configured? %>
+      <%= button_to "↑ Upload #{@pending_count} Pending to Mercury", upload_pending_syncs_path,
+            method: :post,
+            style: "background:#28a745;color:#fff;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:15px;" %>
+    <% end %>
+
+    <%= link_to "📄 Import CSV", import_csv_expenses_path,
+          style: "background:#6c757d;color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none;font-size:15px;" %>
+  </div>
+</div>
+
+<!-- Recent expenses -->
+<div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:32px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2 style="font-size:20px;margin:0;">Recent Expenses</h2>
+    <%= link_to "View All →", expenses_path, style: "color:#e94560;text-decoration:none;" %>
+  </div>
+
+  <% if @recent_expenses.empty? %>
+    <p style="color:#999;text-align:center;padding:20px 0;">
+      No expenses yet. <%= link_to "Import a CSV", import_csv_expenses_path %> or
+      <%= link_to "sync from Expensify", "#" %> to get started.
+    </p>
+  <% else %>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="border-bottom:2px solid #dee2e6;">
+          <th style="text-align:left;padding:8px;">Date</th>
+          <th style="text-align:left;padding:8px;">Merchant</th>
+          <th style="text-align:left;padding:8px;">Category</th>
+          <th style="text-align:right;padding:8px;">Amount</th>
+          <th style="text-align:center;padding:8px;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_expenses.each do |expense| %>
+          <tr style="border-bottom:1px solid #dee2e6;">
+            <td style="padding:8px;color:#666;"><%= expense.expense_date.strftime("%b %d, %Y") %></td>
+            <td style="padding:8px;"><%= expense.merchant %></td>
+            <td style="padding:8px;color:#666;"><%= expense.category.presence || "—" %></td>
+            <td style="padding:8px;text-align:right;font-weight:bold;">
+              <%= number_to_currency(expense.amount, unit: expense.currency == "USD" ? "$" : expense.currency + " ") %>
+            </td>
+            <td style="padding:8px;text-align:center;">
+              <%= render_status_badge(expense.status) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

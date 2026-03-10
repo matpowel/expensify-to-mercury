@@ -1,0 +1,64 @@
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+  <h1 style="font-size:28px;margin:0;">Add Expense</h1>
+  <%= link_to "← Back to Expenses", expenses_path, style: "color:#666;text-decoration:none;" %>
+</div>
+
+<div style="max-width:500px;">
+  <%= form_with model: @expense, url: expenses_path, local: true do |f| %>
+    <% if @expense.errors.any? %>
+      <div style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:12px;border-radius:4px;margin-bottom:16px;">
+        <ul style="margin:0;padding-left:20px;">
+          <% @expense.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :merchant, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.text_field :merchant, required: true, placeholder: "e.g. Starbucks",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <div>
+        <%= f.label :amount, "Amount", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+        <%= f.number_field :amount, required: true, step: 0.01, min: 0, placeholder: "0.00",
+              style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+      </div>
+      <div>
+        <%= f.label :currency, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+        <%= f.select :currency, [ "USD", "EUR", "GBP", "CAD", "AUD" ], { selected: "USD" },
+              style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :expense_date, "Date", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.date_field :expense_date, required: true, value: Date.today,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :category, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.text_field :category, placeholder: "e.g. Meals, Travel, Software",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :description, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.text_area :description, rows: 3, placeholder: "Optional notes",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <%= f.label :receipt_url, "Receipt URL (optional)", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.url_field :receipt_url, placeholder: "https://...",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <%= f.submit "Add Expense",
+          style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;" %>
+  <% end %>
+</div>

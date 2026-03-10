@@ -1,0 +1,32 @@
+coffee:
+  user: alice
+  merchant: Starbucks
+  amount_cents: 750
+  currency: USD
+  expense_date: <%= 7.days.ago.to_date %>
+  category: Meals
+  description: Morning coffee
+  status: pending
+
+flight:
+  user: alice
+  merchant: United Airlines
+  amount_cents: 45000
+  currency: USD
+  expense_date: <%= 14.days.ago.to_date %>
+  category: Travel
+  description: Flight to NYC
+  expensify_transaction_id: exp-txn-001
+  expensify_report_id: exp-rpt-001
+  status: synced
+  mercury_transaction_id: merc-txn-001
+  synced_at: <%= 10.days.ago %>
+
+hotel:
+  user: alice
+  merchant: Marriott Hotels
+  amount_cents: 18900
+  currency: USD
+  expense_date: <%= 3.days.ago.to_date %>
+  category: Travel
+  status: failed

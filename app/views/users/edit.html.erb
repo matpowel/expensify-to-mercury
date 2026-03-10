@@ -1,0 +1,96 @@
+<h1 style="font-size:28px;margin-bottom:8px;">Account Settings</h1>
+<p style="color:#666;margin-bottom:24px;">Configure your API credentials for Expensify and Mercury Bank</p>
+
+<%= form_with model: @user, url: user_path(@user), method: :patch, local: true do |f| %>
+  <% if @user.errors.any? %>
+    <div style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:12px;border-radius:4px;margin-bottom:16px;">
+      <ul style="margin:0;padding-left:20px;">
+        <% @user.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Account section -->
+  <div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <h2 style="font-size:20px;margin-bottom:16px;">Account</h2>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :email, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.email_field :email, required: true,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :password, "New Password (leave blank to keep current)", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :password,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <%= f.label :password_confirmation, "Confirm New Password", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :password_confirmation,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+  </div>
+
+  <!-- Expensify section -->
+  <div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <h2 style="font-size:20px;margin:0;">Expensify Credentials</h2>
+      <% if @user.expensify_configured? %>
+        <span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:12px;font-size:12px;">✓ Configured</span>
+      <% else %>
+        <span style="background:#fff3cd;color:#856404;padding:2px 8px;border-radius:12px;font-size:12px;">⚠ Not set</span>
+      <% end %>
+    </div>
+    <p style="color:#666;font-size:14px;margin-bottom:16px;">
+      Get your credentials at
+      <a href="https://www.expensify.com/tools/integrations/" target="_blank">expensify.com/tools/integrations</a>
+    </p>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :expensify_partner_user_id, "Partner User ID", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.text_field :expensify_partner_user_id, placeholder: "partnerUserID from Expensify",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <%= f.label :expensify_partner_user_secret, "Partner User Secret", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :expensify_partner_user_secret, placeholder: "partnerUserSecret from Expensify",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+  </div>
+
+  <!-- Mercury section -->
+  <div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <h2 style="font-size:20px;margin:0;">Mercury Bank Credentials</h2>
+      <% if @user.mercury_configured? %>
+        <span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:12px;font-size:12px;">✓ Configured</span>
+      <% else %>
+        <span style="background:#fff3cd;color:#856404;padding:2px 8px;border-radius:12px;font-size:12px;">⚠ Not set</span>
+      <% end %>
+    </div>
+    <p style="color:#666;font-size:14px;margin-bottom:16px;">
+      Get your API token at
+      <a href="https://mercury.com/settings/api" target="_blank">mercury.com/settings/api</a>
+    </p>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :mercury_api_token, "API Token", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :mercury_api_token, placeholder: "Mercury API token",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <%= f.label :mercury_account_id, "Account ID", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.text_field :mercury_account_id, placeholder: "Mercury account ID (UUID)",
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+    </div>
+  </div>
+
+  <%= f.submit "Save Settings",
+        style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;" %>
+<% end %>

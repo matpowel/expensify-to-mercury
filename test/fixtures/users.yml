@@ -1,0 +1,11 @@
+alice:
+  email: alice@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  expensify_partner_user_id: partner_alice
+  expensify_partner_user_secret: secret_alice
+  mercury_api_token: mercury_token_alice
+  mercury_account_id: acc-alice-001
+
+bob:
+  email: bob@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>

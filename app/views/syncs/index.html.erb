@@ -1,0 +1,56 @@
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+  <h1 style="font-size:28px;margin:0;">Sync History</h1>
+  <div style="display:flex;gap:8px;">
+    <% if current_user.fully_configured? %>
+      <%= button_to "↓ Sync from Expensify", from_expensify_syncs_path,
+            method: :post,
+            style: "background:#1a1a2e;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;",
+            data: { confirm: "Start a new Expensify → Mercury sync?" } %>
+    <% end %>
+    <% if current_user.mercury_configured? %>
+      <%= button_to "↑ Upload Pending", upload_pending_syncs_path,
+            method: :post,
+            style: "background:#28a745;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;" %>
+    <% end %>
+  </div>
+</div>
+
+<% if @sync_logs.empty? %>
+  <div style="text-align:center;padding:60px 0;color:#999;">
+    <p style="font-size:18px;">No sync history yet.</p>
+    <p>Run your first sync using the buttons above.</p>
+  </div>
+<% else %>
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="border-bottom:2px solid #dee2e6;background:#f8f9fa;">
+        <th style="text-align:left;padding:10px;">Started</th>
+        <th style="text-align:center;padding:10px;">Status</th>
+        <th style="text-align:center;padding:10px;">Total</th>
+        <th style="text-align:center;padding:10px;">Synced</th>
+        <th style="text-align:center;padding:10px;">Failed</th>
+        <th style="text-align:left;padding:10px;">Duration</th>
+        <th style="text-align:center;padding:10px;">Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sync_logs.each do |log| %>
+        <tr style="border-bottom:1px solid #dee2e6;">
+          <td style="padding:10px;color:#666;">
+            <%= log.started_at&.strftime("%b %d, %Y %I:%M %p") || log.created_at.strftime("%b %d, %Y %I:%M %p") %>
+          </td>
+          <td style="padding:10px;text-align:center;">
+            <%= render_sync_status_badge(log.status) %>
+          </td>
+          <td style="padding:10px;text-align:center;"><%= log.expenses_total || "—" %></td>
+          <td style="padding:10px;text-align:center;color:#28a745;font-weight:bold;"><%= log.expenses_synced || "—" %></td>
+          <td style="padding:10px;text-align:center;color:#dc3545;font-weight:bold;"><%= log.expenses_failed || "—" %></td>
+          <td style="padding:10px;color:#666;"><%= log.duration_human || "—" %></td>
+          <td style="padding:10px;text-align:center;">
+            <%= link_to "View", sync_path(log), style: "color:#1a1a2e;" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,120 @@
+  [1m[35m (1.4ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" varchar NOT NULL PRIMARY KEY) /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" varchar NOT NULL PRIMARY KEY, "value" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL) /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.2ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (0.2ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-03-10 16:34:21.142323', '2026-03-10 16:34:21.142326') RETURNING "key" /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='ExpensifyToMercury'*/[0m
+Migrating to CreateUsers (20260310163329)
+  [1m[36mTRANSACTION (0.0ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.9ms)[0m  [1m[35mCREATE TABLE "users" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "email" varchar, "password_digest" varchar, "expensify_partner_user_id" varchar, "expensify_partner_user_secret" varchar, "mercury_api_token" varchar, "mercury_account_id" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL) /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_email" ON "users" ("email") /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.1ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260310163329') RETURNING "version" /*application='ExpensifyToMercury'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='ExpensifyToMercury'*/[0m
+Migrating to CreateExpenses (20260310163337)
+  [1m[36mTRANSACTION (0.0ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.8ms)[0m  [1m[35mCREATE TABLE "expenses" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "user_id" integer NOT NULL, "expensify_report_id" varchar, "expensify_transaction_id" varchar, "merchant" varchar NOT NULL, "amount_cents" integer NOT NULL, "currency" varchar DEFAULT 'USD' NOT NULL, "expense_date" date NOT NULL, "category" varchar, "description" text, "receipt_url" varchar, "receipt_filename" varchar, "status" integer DEFAULT 0 NOT NULL, "mercury_transaction_id" varchar, "synced_at" datetime(6), "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_c3ee69df61"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE INDEX "index_expenses_on_user_id" ON "expenses" ("user_id") /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_expenses_on_user_and_expensify_transaction_id" ON "expenses" ("user_id", "expensify_transaction_id") WHERE expensify_transaction_id IS NOT NULL /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE INDEX "index_expenses_on_status" ON "expenses" ("status") /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.1ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260310163337') RETURNING "version" /*application='ExpensifyToMercury'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='ExpensifyToMercury'*/[0m
+Migrating to CreateSyncLogs (20260310163343)
+  [1m[36mTRANSACTION (0.0ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (1.3ms)[0m  [1m[35mCREATE TABLE "sync_logs" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "user_id" integer NOT NULL, "status" integer, "expenses_total" integer, "expenses_synced" integer, "expenses_failed" integer, "started_at" datetime(6), "completed_at" datetime(6), "error_message" text, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_77fb8867ff"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='ExpensifyToMercury'*/[0m
+  [1m[35m (0.1ms)[0m  [1m[35mCREATE INDEX "index_sync_logs_on_user_id" ON "sync_logs" ("user_id") /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.1ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260310163343') RETURNING "version" /*application='ExpensifyToMercury'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='ExpensifyToMercury'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='ExpensifyToMercury'*/[0m
+Started GET "/" for ::1 at 2026-03-10 16:53:03 +0000
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='ExpensifyToMercury'*/[0m
+Processing by DashboardController#index as HTML
+Redirected to http://localhost:3000/login
+↳ app/controllers/application_controller.rb:24:in `require_login'
+Filter chain halted as :require_login rendered or redirected
+Completed 302 Found in 8ms (ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/login" for ::1 at 2026-03-10 16:53:03 +0000
+Processing by SessionsController#new as HTML
+  Rendering layout layouts/application.html.erb
+  Rendering sessions/new.html.erb within layouts/application
+  Rendered sessions/new.html.erb within layouts/application (Duration: 3.0ms | GC: 0.0ms)
+  Rendered layout layouts/application.html.erb (Duration: 7.4ms | GC: 0.0ms)
+Completed 200 OK in 15ms (Views: 9.6ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/signup" for ::1 at 2026-03-10 16:53:36 +0000
+Processing by UsersController#new as HTML
+  Rendering layout layouts/application.html.erb
+  Rendering users/new.html.erb within layouts/application
+  Rendered users/new.html.erb within layouts/application (Duration: 1.8ms | GC: 0.0ms)
+  Rendered layout layouts/application.html.erb (Duration: 2.5ms | GC: 0.0ms)
+Completed 200 OK in 23ms (Views: 3.2ms | ActiveRecord: 1.5ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/signup" for ::1 at 2026-03-10 16:53:50 +0000
+Processing by UsersController#create as HTML
+  Parameters: {"authenticity_token"=>"[FILTERED]", "user"=>{"email"=>"[FILTERED]", "password"=>"[FILTERED]", "password_confirmation"=>"[FILTERED]"}, "commit"=>"Create Account"}
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*action='create',application='ExpensifyToMercury',controller='users'*/[0m
+  ↳ app/controllers/users_controller.rb:12:in `create'
+  [1m[36mUser Exists? (1.1ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE LOWER("users"."email") = LOWER('demo@example.com') LIMIT 1 /*action='create',application='ExpensifyToMercury',controller='users'*/[0m
+  ↳ app/controllers/users_controller.rb:12:in `create'
+  [1m[36mUser Create (0.2ms)[0m  [1m[32mINSERT INTO "users" ("email", "password_digest", "expensify_partner_user_id", "expensify_partner_user_secret", "mercury_api_token", "mercury_account_id", "created_at", "updated_at") VALUES ('demo@example.com', '$2a$12$y3P8/nMgXc03LvskaeoKVO5pEAmBQLLArPkTj9nFFXyn6JtSFocwG', NULL, NULL, NULL, NULL, '2026-03-10 16:53:50.923554', '2026-03-10 16:53:50.923554') RETURNING "id" /*action='create',application='ExpensifyToMercury',controller='users'*/[0m
+  ↳ app/controllers/users_controller.rb:12:in `create'
+  [1m[36mTRANSACTION (1.5ms)[0m  [1m[35mCOMMIT TRANSACTION /*action='create',application='ExpensifyToMercury',controller='users'*/[0m
+  ↳ app/controllers/users_controller.rb:12:in `create'
+Redirected to http://localhost:3000/dashboard
+↳ app/controllers/users_controller.rb:14:in `create'
+Completed 302 Found in 239ms (ActiveRecord: 3.0ms (2 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/dashboard" for ::1 at 2026-03-10 16:53:50 +0000
+Processing by DashboardController#index as HTML
+  [1m[36mUser Load (0.1ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = 1 LIMIT 1 /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/controllers/application_controller.rb:15:in `current_user'
+  [1m[36mExpense Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "expenses" WHERE "expenses"."user_id" = 1 AND "expenses"."status" IN (0, 2) /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/controllers/dashboard_controller.rb:4:in `index'
+  [1m[36mExpense Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "expenses" WHERE "expenses"."user_id" = 1 AND "expenses"."status" = 1 /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/controllers/dashboard_controller.rb:5:in `index'
+  [1m[36mExpense Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "expenses" WHERE "expenses"."user_id" = 1 /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/controllers/dashboard_controller.rb:6:in `index'
+  [1m[36mSyncLog Load (0.2ms)[0m  [1m[34mSELECT "sync_logs".* FROM "sync_logs" WHERE "sync_logs"."user_id" = 1 AND "sync_logs"."status" = 1 ORDER BY "sync_logs"."completed_at" DESC LIMIT 1 /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/controllers/dashboard_controller.rb:8:in `index'
+  Rendering layout layouts/application.html.erb
+  Rendering dashboard/index.html.erb within layouts/application
+  [1m[36mExpense Exists? (0.1ms)[0m  [1m[34mSELECT 1 AS one FROM "expenses" WHERE "expenses"."user_id" = 1 LIMIT 1 /*action='index',application='ExpensifyToMercury',controller='dashboard'*/[0m
+  ↳ app/views/dashboard/index.html.erb:65
+  Rendered dashboard/index.html.erb within layouts/application (Duration: 1.7ms | GC: 0.0ms)
+  Rendered layout layouts/application.html.erb (Duration: 2.5ms | GC: 0.0ms)
+Completed 200 OK in 20ms (Views: 3.0ms | ActiveRecord: 1.2ms (6 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/users/1/edit" for ::1 at 2026-03-10 16:54:05 +0000
+Processing by UsersController#edit as HTML
+  Parameters: {"id"=>"1"}
+  [1m[36mUser Load (0.1ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = 1 LIMIT 1 /*action='edit',application='ExpensifyToMercury',controller='users'*/[0m
+  ↳ app/controllers/application_controller.rb:15:in `current_user'
+  Rendering layout layouts/application.html.erb
+  Rendering users/edit.html.erb within layouts/application
+  Rendered users/edit.html.erb within layouts/application (Duration: 1.9ms | GC: 0.0ms)
+  Rendered layout layouts/application.html.erb (Duration: 2.6ms | GC: 0.0ms)
+Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 0.1ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/expenses/import_csv" for ::1 at 2026-03-10 16:54:10 +0000
+Processing by ExpensesController#import_csv as HTML
+  [1m[36mUser Load (0.1ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = 1 LIMIT 1 /*action='import_csv',application='ExpensifyToMercury',controller='expenses'*/[0m
+  ↳ app/controllers/application_controller.rb:15:in `current_user'
+  Rendering layout layouts/application.html.erb
+  Rendering expenses/import_csv.html.erb within layouts/application
+  Rendered expenses/import_csv.html.erb within layouts/application (Duration: 0.8ms | GC: 0.0ms)
+  Rendered layout layouts/application.html.erb (Duration: 2.0ms | GC: 0.5ms)
+Completed 200 OK in 4ms (Views: 2.5ms | ActiveRecord: 0.1ms (1 query, 0 cached) | GC: 0.5ms)
+
+
