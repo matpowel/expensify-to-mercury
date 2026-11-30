@@ -1,0 +1,9 @@
+# Action Cable is not used by this app; keep it in-process everywhere.
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+production:
+  adapter: async

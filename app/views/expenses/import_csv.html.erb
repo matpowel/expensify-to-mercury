@@ -1,0 +1,55 @@
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+  <h1 style="font-size:28px;margin:0;">Import Expenses from CSV</h1>
+  <%= link_to "← Back to Expenses", expenses_path, style: "color:#666;text-decoration:none;" %>
+</div>
+
+<div style="max-width:600px;">
+  <div style="background:#f8f9fa;border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <h3 style="margin-top:0;margin-bottom:12px;">CSV Format</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:8px;">
+      Use Expensify's default CSV export, or a file with these columns (Merchant, Amount and Date are required):
+    </p>
+    <code style="background:#e9ecef;padding:8px 12px;border-radius:4px;display:block;font-size:12px;line-height:1.6;">
+      TransactionID,ReportID,ReportStatus,Merchant,Amount,Currency,Date,Category,Description,Reimbursable,ReceiptURL
+    </code>
+    <ul style="font-size:14px;color:#555;margin-top:12px;margin-bottom:0;">
+      <li><strong>Merchant</strong> — Name of the vendor (required)</li>
+      <li><strong>Amount</strong> — Dollar amount, e.g. <code>42.50</code> (required)</li>
+      <li><strong>Date</strong> (or <strong>Timestamp</strong>) — Expense date, e.g. <code>2024-01-15</code> (required)</li>
+      <li><strong>ReportStatus</strong> — Expensify report status; <code>Reimbursed</code>/<code>Closed</code> mark the expense as already paid (optional)</li>
+      <li><strong>Reimbursable</strong> — <code>false</code> for company-paid expenses (optional)</li>
+      <li><strong>TransactionID</strong> — Unique ID for deduplication (optional)</li>
+      <li><strong>Currency</strong> — 3-letter code, defaults to USD (optional)</li>
+      <li><strong>ReceiptURL</strong> — URL to receipt image/PDF (optional)</li>
+    </ul>
+
+    <p style="font-size:13px;color:#888;margin-top:12px;margin-bottom:0;">
+      <strong>Note:</strong> Rows with a <code>TransactionID</code> that has already been imported are skipped automatically.
+      If any row is invalid, nothing is imported so you can fix the file and upload it again.
+    </p>
+  </div>
+
+  <%= form_with url: import_csv_expenses_path, method: :post, multipart: true, local: true do |f| %>
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-weight:bold;margin-bottom:8px;">Select CSV File</label>
+      <input type="file" name="csv_file" accept=".csv,text/csv" required
+             style="border:2px dashed #ccc;border-radius:8px;padding:24px;width:100%;box-sizing:border-box;font-size:14px;cursor:pointer;">
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <input type="hidden" name="already_reimbursed" value="0">
+      <label style="display:flex;gap:8px;align-items:flex-start;">
+        <input type="checkbox" name="already_reimbursed" value="1" checked>
+        <span><strong>These expenses were already reimbursed</strong> — mark them as paid outside Mercury
+          (used for rows without a ReportStatus column).</span>
+      </label>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <%= f.submit "Import Expenses",
+            style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;" %>
+      <%= link_to "Cancel", expenses_path,
+            style: "padding:10px 24px;color:#666;text-decoration:none;" %>
+    </div>
+  <% end %>
+</div>

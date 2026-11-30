@@ -1,0 +1,41 @@
+<h1 style="font-size:28px;margin-bottom:8px;">Create Account</h1>
+<p style="color:#666;margin-bottom:24px;">Set up your Expensify-to-Mercury account</p>
+
+<div style="max-width:500px;">
+  <%= form_with model: @user, url: signup_path, local: true do |f| %>
+    <% if @user.errors.any? %>
+      <div style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:12px;border-radius:4px;margin-bottom:16px;">
+        <ul style="margin:0;padding-left:20px;">
+          <% @user.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :email, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.email_field :email, required: true, autofocus: true,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:16px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :password, style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :password, required: true,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:16px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <%= f.label :password_confirmation, "Confirm Password", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.password_field :password_confirmation, required: true,
+            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:16px;box-sizing:border-box;" %>
+    </div>
+
+    <%= f.submit "Create Account",
+          style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;width:100%;" %>
+  <% end %>
+
+  <p style="margin-top:16px;text-align:center;">
+    Already have an account? <%= link_to "Sign In", login_path %>
+  </p>
+</div>

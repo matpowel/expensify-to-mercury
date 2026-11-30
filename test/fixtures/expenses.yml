@@ -1,0 +1,38 @@
+coffee:
+  user: alice
+  merchant: Starbucks
+  amount_cents: 750
+  currency: USD
+  expense_date: <%= 7.days.ago.to_date %>
+  category: Meals
+  description: Morning coffee
+  reimbursed_externally: true
+  status: pending
+
+flight:
+  user: alice
+  merchant: United Airlines
+  amount_cents: 45000
+  currency: USD
+  expense_date: <%= 14.days.ago.to_date %>
+  category: Travel
+  description: Flight to NYC
+  expensify_transaction_id: exp-txn-001
+  expensify_report_id: exp-rpt-001
+  expensify_report_status: Reimbursed
+  reimbursed_externally: true
+  status: synced
+  mercury_reimbursement_id: 0b6a8b1e-0000-4000-8000-000000000001
+  mercury_marked_paid_at: <%= 10.days.ago %>
+  synced_at: <%= 10.days.ago %>
+
+hotel:
+  user: alice
+  merchant: Marriott Hotels
+  amount_cents: 18900
+  currency: USD
+  expense_date: <%= 3.days.ago.to_date %>
+  category: Travel
+  reimbursed_externally: true
+  status: failed
+  status_message: "Mercury API error 500: boom"

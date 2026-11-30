@@ -54,3 +54,18 @@ build-iPhoneSimulator/
 
 # Used by RuboCop. Remote config files pulled in from inherit_from directive.
 # .rubocop-https?--*
+
+# Ignore key files for decrypting credentials and more.
+/config/*.key
+
+vendor/bundle
+.bundle
+
+# SQLite databases
+/storage/*.sqlite3
+/storage/*.sqlite3-shm
+/storage/*.sqlite3-wal
+/storage/*.sqlite3_*
+
+# Log files
+/log/*.log

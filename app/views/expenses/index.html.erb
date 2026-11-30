@@ -1,0 +1,79 @@
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+  <h1 style="font-size:28px;margin:0;">Expenses</h1>
+  <div style="display:flex;gap:8px;">
+    <%= link_to "＋ Add Expense", new_expense_path,
+          style: "background:#1a1a2e;color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;" %>
+    <%= link_to "📄 Import CSV", import_csv_expenses_path,
+          style: "background:#6c757d;color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;" %>
+  </div>
+</div>
+
+<!-- Filter tabs -->
+<div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid #dee2e6;padding-bottom:8px;">
+  <%= link_to "All", expenses_path,
+        style: "padding:6px 16px;border-radius:4px;text-decoration:none;#{params[:status].blank? ? 'background:#1a1a2e;color:#fff;' : 'color:#666;'}" %>
+  <%= link_to "Pending", expenses_path(status: :pending),
+        style: "padding:6px 16px;border-radius:4px;text-decoration:none;#{params[:status] == 'pending' ? 'background:#ffc107;color:#000;' : 'color:#666;'}" %>
+  <%= link_to "Synced", expenses_path(status: :synced),
+        style: "padding:6px 16px;border-radius:4px;text-decoration:none;#{params[:status] == 'synced' ? 'background:#28a745;color:#fff;' : 'color:#666;'}" %>
+  <%= link_to "Failed", expenses_path(status: :failed),
+        style: "padding:6px 16px;border-radius:4px;text-decoration:none;#{params[:status] == 'failed' ? 'background:#dc3545;color:#fff;' : 'color:#666;'}" %>
+</div>
+
+<% if @expenses.empty? %>
+  <div style="text-align:center;padding:60px 0;color:#999;">
+    <p style="font-size:18px;">No expenses found.</p>
+    <p>
+      <%= link_to "Import a CSV", import_csv_expenses_path %> or
+      <%= link_to "sync from Expensify", dashboard_path %> to get started.
+    </p>
+  </div>
+<% else %>
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="border-bottom:2px solid #dee2e6;background:#f8f9fa;">
+        <th style="text-align:left;padding:10px;">Date</th>
+        <th style="text-align:left;padding:10px;">Merchant</th>
+        <th style="text-align:left;padding:10px;">Category</th>
+        <th style="text-align:left;padding:10px;">Description</th>
+        <th style="text-align:right;padding:10px;">Amount</th>
+        <th style="text-align:center;padding:10px;">Status</th>
+        <th style="text-align:center;padding:10px;">Receipt</th>
+        <th style="text-align:center;padding:10px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @expenses.each do |expense| %>
+        <tr style="border-bottom:1px solid #dee2e6;">
+          <td style="padding:10px;color:#666;white-space:nowrap;"><%= expense.expense_date.strftime("%b %d, %Y") %></td>
+          <td style="padding:10px;font-weight:500;"><%= expense.merchant %></td>
+          <td style="padding:10px;color:#666;"><%= expense.category.presence || "—" %></td>
+          <td style="padding:10px;color:#666;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <%= expense.description.presence || "—" %>
+          </td>
+          <td style="padding:10px;text-align:right;font-weight:bold;">
+            <%= format_money(expense.amount, expense.currency) %>
+          </td>
+          <td style="padding:10px;text-align:center;" title="<%= expense.status_message %>">
+            <%= render_status_badge(expense.status) %>
+          </td>
+          <td style="padding:10px;text-align:center;">
+            <% if (receipt = safe_external_url(expense.receipt_url)) %>
+              <%= link_to "📎", receipt, target: "_blank", rel: "noopener noreferrer", title: "View receipt" %>
+            <% else %>
+              <span style="color:#ccc;">—</span>
+            <% end %>
+          </td>
+          <td style="padding:10px;text-align:center;">
+            <%= link_to "View", expense_path(expense), style: "color:#1a1a2e;margin-right:8px;" %>
+            <% unless expense.in_mercury? %>
+            <%= button_to "✕", expense_path(expense), method: :delete,
+                  style: "background:none;border:none;color:#dc3545;cursor:pointer;font-size:16px;",
+                  form: { data: { turbo_confirm: "Delete this expense?" }, style: "display:inline;" } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

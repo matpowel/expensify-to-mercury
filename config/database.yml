@@ -1,0 +1,19 @@
+# PostgreSQL in every environment, matching the Render deployment.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 }.to_i + 5 %>
+
+development:
+  <<: *default
+  database: expensify_to_mercury_development
+
+test:
+  <<: *default
+  database: expensify_to_mercury_test
+
+# On Render, DATABASE_URL is wired from the managed Postgres instance (see render.yaml).
+# Solid Queue tables live in this same database.
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
