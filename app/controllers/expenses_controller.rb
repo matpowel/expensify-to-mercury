@@ -3,7 +3,7 @@ class ExpensesController < ApplicationController
 
   def index
     @expenses = current_user.expenses.recent_first
-    @expenses = @expenses.where(status: params[:status]) if params[:status].present?
+    @expenses = @expenses.where(status: params[:status]) if Expense.statuses.key?(params[:status])
   end
 
   def show
@@ -24,6 +24,10 @@ class ExpensesController < ApplicationController
   end
 
   def destroy
+    if @expense.in_mercury?
+      return redirect_to expense_path(@expense), alert: "This expense already exists in Mercury and can't be deleted here."
+    end
+
     @expense.destroy
     redirect_to expenses_path, notice: "Expense deleted."
   end
@@ -39,8 +43,8 @@ class ExpensesController < ApplicationController
       return render :import_csv, status: :unprocessable_entity
     end
 
-    csv_content = params[:csv_file].read.force_encoding("UTF-8")
-    result = CsvImportService.new(current_user, csv_content).import
+    already_reimbursed = params[:already_reimbursed] != "0"
+    result = CsvImportService.new(current_user, params[:csv_file].read, already_reimbursed: already_reimbursed).import
 
     if result.success
       redirect_to expenses_path,
@@ -62,7 +66,7 @@ class ExpensesController < ApplicationController
   def expense_params
     params.require(:expense).permit(
       :merchant, :amount, :currency, :expense_date,
-      :category, :description, :receipt_url
+      :category, :description, :receipt_url, :reimbursed_externally
     )
   end
 end

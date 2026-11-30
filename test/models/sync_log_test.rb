@@ -17,7 +17,7 @@ class SyncLogTest < ActiveSupport::TestCase
   end
 
   test "duration returns nil when started_at or completed_at is missing" do
-    log = sync_logs(:running_sync)
+    log = sync_logs(:stale_running_sync)
     assert_nil log.duration
   end
 
@@ -48,7 +48,7 @@ class SyncLogTest < ActiveSupport::TestCase
   end
 
   test "duration_human returns nil when duration is nil" do
-    log = sync_logs(:running_sync)
+    log = sync_logs(:stale_running_sync)
     assert_nil log.duration_human
   end
 
@@ -56,11 +56,23 @@ class SyncLogTest < ActiveSupport::TestCase
     log = sync_logs(:completed_sync)
     assert log.completed?
 
-    log = sync_logs(:running_sync)
+    log = sync_logs(:stale_running_sync)
     assert log.running?
 
     log = sync_logs(:failed_sync)
     assert log.failed?
+  end
+
+  test "invalid with unknown kind" do
+    log = SyncLog.new(user: users(:alice), status: :queued, kind: "bogus")
+    assert_not log.valid?
+  end
+
+  test "active scope ignores stale running syncs" do
+    assert_not SyncLog.active.exists?(sync_logs(:stale_running_sync).id)
+    fresh = SyncLog.create!(user: users(:alice), status: :running)
+    assert SyncLog.active.exists?(fresh.id)
+    assert users(:alice).sync_in_progress?
   end
 
   test "belongs to user" do

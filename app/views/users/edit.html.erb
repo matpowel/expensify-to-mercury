@@ -47,7 +47,7 @@
     </div>
     <p style="color:#666;font-size:14px;margin-bottom:16px;">
       Get your credentials at
-      <a href="https://www.expensify.com/tools/integrations/" target="_blank">expensify.com/tools/integrations</a>
+      <a href="https://www.expensify.com/tools/integrations/" target="_blank" rel="noopener noreferrer">expensify.com/tools/integrations</a>
     </p>
 
     <div style="margin-bottom:16px;">
@@ -58,7 +58,8 @@
 
     <div style="margin-bottom:8px;">
       <%= f.label :expensify_partner_user_secret, "Partner User Secret", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
-      <%= f.password_field :expensify_partner_user_secret, placeholder: "partnerUserSecret from Expensify",
+      <%= f.password_field :expensify_partner_user_secret,
+            placeholder: @user.expensify_partner_user_secret.present? ? "•••••••• (saved — leave blank to keep)" : "partnerUserSecret from Expensify",
             style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
     </div>
   </div>
@@ -74,23 +75,67 @@
       <% end %>
     </div>
     <p style="color:#666;font-size:14px;margin-bottom:16px;">
-      Get your API token at
-      <a href="https://mercury.com/settings/api" target="_blank">mercury.com/settings/api</a>
+      Create a token in Mercury under <strong>Settings → API Tokens</strong>. Creating reimbursements and marking them
+      paid needs a <strong>Read and Write</strong> token (or a custom token with reimbursement scopes), and Mercury
+      requires write tokens to whitelist this server's outbound IP addresses. Tokens look like
+      <code>secret-token:mercury_production_…</code>.
     </p>
 
     <div style="margin-bottom:16px;">
       <%= f.label :mercury_api_token, "API Token", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
-      <%= f.password_field :mercury_api_token, placeholder: "Mercury API token",
+      <%= f.password_field :mercury_api_token,
+            placeholder: @user.mercury_api_token.present? ? "•••••••• (saved — leave blank to keep)" : "secret-token:mercury_production_…",
             style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
     </div>
 
     <div style="margin-bottom:8px;">
-      <%= f.label :mercury_account_id, "Account ID", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
-      <%= f.text_field :mercury_account_id, placeholder: "Mercury account ID (UUID)",
-            style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
+      <label style="display:flex;gap:8px;align-items:center;">
+        <%= f.check_box :mercury_sandbox %>
+        <span>Use the Mercury <strong>sandbox</strong> (api-sandbox.mercury.com) — requires a sandbox token</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Migration options -->
+  <div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:24px;">
+    <h2 style="font-size:20px;margin-bottom:16px;">Migration Options</h2>
+
+    <div style="margin-bottom:16px;">
+      <%= f.label :expensify_history_start_date, "Export Expensify reports starting from", style: "display:block;font-weight:bold;margin-bottom:4px;" %>
+      <%= f.date_field :expensify_history_start_date, max: Date.current,
+            style: "padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;" %>
+      <p style="color:#666;font-size:13px;margin:4px 0 0;">
+        Leave blank to export everything since <%= User::DEFAULT_HISTORY_START.year %>. Expensify only allows one year per
+        request, so older start dates take a little longer.
+      </p>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;">
+        <%= f.check_box :import_unreimbursed %>
+        <span><strong>Import unreimbursed expenses</strong> — expenses on Expensify reports that aren't Reimbursed or
+          Closed are sent to Mercury as <em>open</em> reimbursement requests that Mercury can approve and pay.
+          Leave unchecked to skip them (recommended if Expensify will still reimburse them).</span>
+      </label>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;">
+        <%= f.check_box :skip_non_reimbursable %>
+        <span><strong>Skip company-paid expenses</strong> — don't import expenses marked non-reimbursable in
+          Expensify (e.g. corporate card spend). When imported, they're always marked paid outside Mercury.</span>
+      </label>
     </div>
   </div>
 
   <%= f.submit "Save Settings",
         style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;" %>
+<% end %>
+
+<% if @user.persisted? && (@user.expensify_configured? || @user.mercury_configured?) %>
+  <div style="margin-top:24px;">
+    <%= button_to "Test Connections", verify_settings_path, method: :post,
+          style: "background:#1a1a2e;color:#fff;border:none;padding:10px 24px;font-size:15px;border-radius:4px;cursor:pointer;" %>
+    <p style="color:#666;font-size:13px;">Makes read-only calls to Expensify and Mercury to check the saved credentials.</p>
+  </div>
 <% end %>

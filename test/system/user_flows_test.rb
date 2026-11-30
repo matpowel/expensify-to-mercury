@@ -1,6 +1,9 @@
 require "application_system_test_case"
 
 class UserFlowsTest < ApplicationSystemTestCase
+  setup { ENV["ALLOW_SIGNUPS"] = "true" }
+  teardown { ENV.delete("ALLOW_SIGNUPS") }
+
   test "user can sign up, log in, and see dashboard" do
     visit signup_path
 
@@ -9,8 +12,12 @@ class UserFlowsTest < ApplicationSystemTestCase
     fill_in "Confirm Password", with: "password123"
     click_button "Create Account"
 
+    assert_current_path edit_user_path(User.find_by!(email: "systemtest@example.com"))
+    assert_text "Account Settings"
+
+    click_link "Dashboard"
     assert_current_path dashboard_path
-    assert_text "Dashboard"
+    assert_text "Setup Required"
   end
 
   test "user sees error for invalid signup" do

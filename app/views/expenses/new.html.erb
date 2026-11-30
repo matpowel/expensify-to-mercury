@@ -58,6 +58,14 @@
             style: "width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;" %>
     </div>
 
+    <div style="margin-bottom:24px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;">
+        <%= f.check_box :reimbursed_externally %>
+        <span><strong>Already reimbursed</strong> — mark it as paid outside Mercury so Mercury never pays it out.
+          Uncheck to send it as an open reimbursement request.</span>
+      </label>
+    </div>
+
     <%= f.submit "Add Expense",
           style: "background:#e94560;color:#fff;border:none;padding:10px 24px;font-size:16px;border-radius:4px;cursor:pointer;" %>
   <% end %>

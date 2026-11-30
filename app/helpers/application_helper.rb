@@ -1,4 +1,16 @@
 module ApplicationHelper
+  # Only http(s) URLs are rendered as links (blocks javascript: and data: URLs).
+  def safe_external_url(url)
+    uri = URI.parse(url.to_s.strip)
+    uri.to_s if uri.is_a?(URI::HTTP) && uri.host.present?
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def format_money(amount, currency)
+    number_to_currency(amount, unit: currency == "USD" ? "$" : "#{currency} ", negative_format: "-%u%n")
+  end
+
   def render_status_badge(status)
     case status.to_s
     when "pending"
@@ -21,6 +33,9 @@ module ApplicationHelper
 
   def render_sync_status_badge(status)
     case status.to_s
+    when "queued"
+      tag.span("… Queued",
+        style: "background:#e9ecef;color:#495057;padding:2px 8px;border-radius:12px;font-size:12px;white-space:nowrap;")
     when "running"
       tag.span("⟳ Running",
         style: "background:#cce5ff;color:#004085;padding:2px 8px;border-radius:12px;font-size:12px;white-space:nowrap;")

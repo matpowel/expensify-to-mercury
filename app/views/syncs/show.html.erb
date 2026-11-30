@@ -1,5 +1,11 @@
+<% if @sync_log.active? %>
+  <% content_for :head do %>
+    <meta http-equiv="refresh" content="5">
+  <% end %>
+<% end %>
+
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
-  <h1 style="font-size:28px;margin:0;">Sync Details</h1>
+  <h1 style="font-size:28px;margin:0;">Sync Details <span style="font-size:16px;color:#666;font-weight:normal;"><%= @sync_log.kind_label %></span></h1>
   <%= link_to "← Back to Syncs", syncs_path, style: "color:#666;text-decoration:none;" %>
 </div>
 
@@ -23,7 +29,17 @@
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+  <% if @sync_log.progress_message.present? %>
+    <div style="background:#cce5ff;color:#004085;border-radius:4px;padding:12px;margin-bottom:16px;">
+      ⟳ <%= @sync_log.progress_message %> <span style="font-size:12px;">(refreshes every 5 seconds)</span>
+    </div>
+  <% end %>
+
+  <% if @sync_log.kind == "expensify" %>
+    <p style="color:#666;margin-bottom:16px;">Expenses exported from Expensify: <strong><%= @sync_log.expenses_fetched %></strong></p>
+  <% end %>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
     <div style="background:#f8f9fa;border-radius:8px;padding:16px;text-align:center;">
       <div style="font-size:28px;font-weight:bold;"><%= @sync_log.expenses_total || 0 %></div>
       <div style="color:#666;font-size:13px;margin-top:4px;">Total</div>
@@ -36,11 +52,22 @@
       <div style="font-size:28px;font-weight:bold;color:#721c24;"><%= @sync_log.expenses_failed || 0 %></div>
       <div style="color:#721c24;font-size:13px;margin-top:4px;">Failed</div>
     </div>
+    <div style="background:#e9ecef;border-radius:8px;padding:16px;text-align:center;">
+      <div style="font-size:28px;font-weight:bold;color:#495057;"><%= @sync_log.expenses_skipped %></div>
+      <div style="color:#495057;font-size:13px;margin-top:4px;">Skipped</div>
+    </div>
   </div>
 
   <% if @sync_log.error_message.present? %>
     <div style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;border-radius:4px;padding:12px;">
       <strong>Error:</strong> <%= @sync_log.error_message %>
     </div>
+  <% end %>
+
+  <% if @sync_log.completed? && (@sync_log.expenses_failed.positive? || @sync_log.expenses_skipped.positive?) %>
+    <p style="margin-top:16px;">
+      <%= link_to "Review failed expenses", expenses_path(status: "failed") %> ·
+      <%= link_to "Review skipped expenses", expenses_path(status: "skipped") %>
+    </p>
   <% end %>
 </div>

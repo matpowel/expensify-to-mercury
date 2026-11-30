@@ -8,6 +8,21 @@
   </div>
 <% end %>
 
+<% if @needs_attention > 0 %>
+  <div style="background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:16px;border-radius:8px;margin-bottom:24px;">
+    <strong>Action needed</strong> — <%= pluralize(@needs_attention, "Mercury reimbursement") %> could not be marked as paid.
+    Mark them paid or cancel them in Mercury before anyone approves them.
+    <%= link_to "See failed expenses", expenses_path(status: "failed") %>.
+  </div>
+<% end %>
+
+<% if @active_sync %>
+  <div style="background:#cce5ff;color:#004085;border:1px solid #b8daff;padding:16px;border-radius:8px;margin-bottom:24px;">
+    <strong>⟳ Sync in progress</strong> — <%= @active_sync.progress_message.presence || "Waiting to start…" %>
+    <%= link_to "View progress", sync_path(@active_sync) %>
+  </div>
+<% end %>
+
 <!-- Stats cards -->
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;">
   <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;">
@@ -20,27 +35,32 @@
   </div>
   <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;">
     <div style="font-size:36px;font-weight:bold;color:#ffc107;"><%= @pending_count %></div>
-    <div style="color:#666;margin-top:4px;">Pending Sync</div>
+    <div style="color:#666;margin-top:4px;">Not yet in Mercury</div>
   </div>
 </div>
 
 <!-- Sync actions -->
 <div style="border:1px solid #ddd;border-radius:8px;padding:20px;margin-bottom:32px;">
-  <h2 style="font-size:20px;margin-bottom:16px;">Sync Expenses</h2>
+  <h2 style="font-size:20px;margin-bottom:8px;">Migrate Expenses</h2>
+  <p style="color:#666;font-size:14px;margin-bottom:16px;">
+    Exports every Expensify report since <%= current_user.history_start_date.strftime("%B %Y") %> and recreates each
+    expense as a Mercury reimbursement. Expenses that Expensify already reimbursed are marked
+    <em>paid outside Mercury</em>, so Mercury won't pay them again. Running it again only uploads what's new or failed.
+  </p>
 
   <% if @last_sync %>
     <p style="color:#666;margin-bottom:16px;">
       Last sync: <strong><%= @last_sync.completed_at.strftime("%B %d, %Y at %I:%M %p") %></strong>
-      — <%= @last_sync.expenses_synced %> synced, <%= @last_sync.expenses_failed %> failed
+      — <%= @last_sync.expenses_synced %> synced, <%= @last_sync.expenses_failed %> failed, <%= @last_sync.expenses_skipped %> skipped
     </p>
   <% end %>
 
   <div style="display:flex;gap:12px;flex-wrap:wrap;">
     <% if current_user.fully_configured? %>
-      <%= button_to "↓ Sync from Expensify", from_expensify_syncs_path,
+      <%= button_to "↓ Migrate from Expensify", from_expensify_syncs_path,
             method: :post,
             style: "background:#1a1a2e;color:#fff;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:15px;",
-            data: { confirm: "This will fetch new expenses from Expensify and upload them to Mercury. Continue?" } %>
+            form: { data: { turbo_confirm: "This exports your Expensify history and creates reimbursements in Mercury. Continue?" } } %>
     <% end %>
 
     <% if @pending_count > 0 && current_user.mercury_configured? %>
@@ -64,7 +84,7 @@
   <% if @recent_expenses.empty? %>
     <p style="color:#999;text-align:center;padding:20px 0;">
       No expenses yet. <%= link_to "Import a CSV", import_csv_expenses_path %> or
-      <%= link_to "sync from Expensify", "#" %> to get started.
+      <%= link_to "configure Expensify", edit_user_path(current_user) %> to migrate your history.
     </p>
   <% else %>
     <table style="width:100%;border-collapse:collapse;">
@@ -84,7 +104,7 @@
             <td style="padding:8px;"><%= expense.merchant %></td>
             <td style="padding:8px;color:#666;"><%= expense.category.presence || "—" %></td>
             <td style="padding:8px;text-align:right;font-weight:bold;">
-              <%= number_to_currency(expense.amount, unit: expense.currency == "USD" ? "$" : expense.currency + " ") %>
+              <%= format_money(expense.amount, expense.currency) %>
             </td>
             <td style="padding:8px;text-align:center;">
               <%= render_status_badge(expense.status) %>

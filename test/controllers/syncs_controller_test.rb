@@ -1,6 +1,8 @@
 require "test_helper"
 
 class SyncsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup do
     sign_in(users(:alice))
   end
@@ -38,24 +40,43 @@ class SyncsControllerTest < ActionDispatch::IntegrationTest
     users(:alice).update!(mercury_api_token: nil)
     post from_expensify_syncs_path
     assert_redirected_to edit_user_path(users(:alice))
-    assert_match(/Mercury Bank credentials/, flash[:alert])
+    assert_match(/Mercury API token/, flash[:alert])
   end
 
-  test "POST /syncs/from_expensify creates a sync log and redirects" do
+  test "POST /syncs/from_expensify queues a background sync and redirects" do
     assert_difference("SyncLog.count", 1) do
-      post from_expensify_syncs_path
+      assert_enqueued_with(job: SyncJob) do
+        post from_expensify_syncs_path
+      end
     end
 
     new_log = SyncLog.order(:created_at).last
     assert_redirected_to sync_path(new_log)
-    # Sync will fail (no real API in tests) but a log should be created
-    assert_includes [ "completed", "failed" ], new_log.status
+    assert new_log.queued?
+    assert_equal "expensify", new_log.kind
+  end
+
+  test "POST /syncs/from_expensify refuses to start while another sync is active" do
+    active = users(:alice).sync_logs.create!(status: :running, kind: "expensify")
+    assert_no_difference("SyncLog.count") do
+      post from_expensify_syncs_path
+    end
+    assert_redirected_to sync_path(active)
+    assert_no_enqueued_jobs
+  end
+
+  test "GET /syncs/:id auto-refreshes while a sync is active" do
+    active = users(:alice).sync_logs.create!(status: :running, kind: "expensify", progress_message: "Exporting…")
+    get sync_path(active)
+    assert_response :success
+    assert_match(/http-equiv="refresh"/, response.body)
+    assert_match(/Exporting…/, response.body)
   end
 
   test "POST /syncs/upload_pending redirects when mercury not configured" do
-    sign_in(users(:bob))
+    users(:alice).update!(mercury_api_token: nil)
     post upload_pending_syncs_path
-    assert_redirected_to edit_user_path(users(:bob))
+    assert_redirected_to edit_user_path(users(:alice))
   end
 
   test "POST /syncs/upload_pending redirects when no pending expenses" do
@@ -67,16 +88,16 @@ class SyncsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "POST /syncs/upload_pending creates sync log when pending expenses exist" do
-    # Ensure there are pending expenses
     assert users(:alice).expenses.unsynced.any?
 
     assert_difference("SyncLog.count", 1) do
-      post upload_pending_syncs_path
+      assert_enqueued_with(job: SyncJob) do
+        post upload_pending_syncs_path
+      end
     end
 
     new_log = SyncLog.order(:created_at).last
     assert_redirected_to sync_path(new_log)
-    # Sync will fail (no real Mercury API in tests) but a log should be created
-    assert_includes [ "completed", "failed" ], new_log.status
+    assert_equal "upload_pending", new_log.kind
   end
 end

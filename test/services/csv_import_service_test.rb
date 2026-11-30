@@ -102,16 +102,77 @@ class CsvImportServiceTest < ActiveSupport::TestCase
     assert_not result.success
   end
 
-  test "handles negative amounts (takes absolute value)" do
+  test "keeps the sign of negative (refund) amounts" do
     csv = <<~CSV
       Merchant,Amount,Date
       Airline,-450.00,2024-03-01
+      Hotel,(12.50),2024-03-02
     CSV
 
     result = CsvImportService.new(alice, csv).import
     assert result.success
-    expense = alice.expenses.order(:created_at).last
-    assert_equal 45000, expense.amount_cents
+    assert_equal(-45000, alice.expenses.find_by(merchant: "Airline").amount_cents)
+    assert_equal(-1250, alice.expenses.find_by(merchant: "Hotel").amount_cents)
+  end
+
+  test "accepts Expensify website export column names" do
+    csv = <<~CSV
+      Timestamp,Merchant,Amount,Category,Comment,Reimbursable,Receipt
+      2024-02-03 10:15:00,Lyft,23.40,Travel,"Airport, late night",false,https://www.expensify.com/receipts/abc.jpg
+    CSV
+
+    result = CsvImportService.new(alice, csv).import
+    assert result.success, result.errors.inspect
+    expense = alice.expenses.find_by(merchant: "Lyft")
+    assert_equal Date.new(2024, 2, 3), expense.expense_date
+    assert_equal "Airport, late night", expense.description
+    assert_equal "https://www.expensify.com/receipts/abc.jpg", expense.receipt_url
+    assert_not expense.reimbursable?
+    assert expense.reimbursed_externally?, "company-paid expenses are always marked paid"
+  end
+
+  test "uses ReportStatus to decide whether the expense was already reimbursed" do
+    csv = <<~CSV
+      Merchant,Amount,Date,ReportStatus
+      Paid,10.00,2024-03-01,Reimbursed
+      Closed,11.00,2024-03-01,Closed
+      Waiting,12.00,2024-03-01,Approved
+    CSV
+
+    CsvImportService.new(alice, csv, already_reimbursed: false).import
+    assert alice.expenses.find_by(merchant: "Paid").reimbursed_externally?
+    assert alice.expenses.find_by(merchant: "Closed").reimbursed_externally?
+    assert_not alice.expenses.find_by(merchant: "Waiting").reimbursed_externally?
+  end
+
+  test "already_reimbursed flag applies to rows without a report status" do
+    csv = <<~CSV
+      Merchant,Amount,Date
+      Vendor,10.00,2024-03-01
+    CSV
+
+    CsvImportService.new(alice, csv, already_reimbursed: false).import
+    assert_not alice.expenses.find_by(merchant: "Vendor").reimbursed_externally?
+  end
+
+  test "imports nothing when any row is invalid" do
+    csv = <<~CSV
+      Merchant,Amount,Date
+      Good,10.00,2024-03-01
+      Bad,abc,2024-03-01
+    CSV
+
+    assert_no_difference("Expense.count") do
+      result = CsvImportService.new(alice, csv).import
+      assert_not result.success
+      assert_equal 0, result.imported
+    end
+  end
+
+  test "handles a UTF-8 byte order mark" do
+    csv = "\uFEFFMerchant,Amount,Date\nVendor,10.00,2024-03-01\n"
+    result = CsvImportService.new(alice, csv).import
+    assert result.success, result.errors.inspect
   end
 
   test "defaults currency to USD when not provided" do

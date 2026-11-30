@@ -6,6 +6,7 @@ coffee:
   expense_date: <%= 7.days.ago.to_date %>
   category: Meals
   description: Morning coffee
+  reimbursed_externally: true
   status: pending
 
 flight:
@@ -18,8 +19,11 @@ flight:
   description: Flight to NYC
   expensify_transaction_id: exp-txn-001
   expensify_report_id: exp-rpt-001
+  expensify_report_status: Reimbursed
+  reimbursed_externally: true
   status: synced
-  mercury_transaction_id: merc-txn-001
+  mercury_reimbursement_id: 0b6a8b1e-0000-4000-8000-000000000001
+  mercury_marked_paid_at: <%= 10.days.ago %>
   synced_at: <%= 10.days.ago %>
 
 hotel:
@@ -29,4 +33,6 @@ hotel:
   currency: USD
   expense_date: <%= 3.days.ago.to_date %>
   category: Travel
+  reimbursed_externally: true
   status: failed
+  status_message: "Mercury API error 500: boom"

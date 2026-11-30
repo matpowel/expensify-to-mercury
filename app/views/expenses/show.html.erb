@@ -12,7 +12,7 @@
     <div>
       <div style="font-size:12px;color:#999;text-transform:uppercase;letter-spacing:1px;">Amount</div>
       <div style="font-size:18px;font-weight:bold;margin-top:4px;color:#1a1a2e;">
-        <%= number_to_currency(@expense.amount, unit: @expense.currency == "USD" ? "$" : @expense.currency + " ") %>
+        <%= format_money(@expense.amount, @expense.currency) %>
       </div>
     </div>
     <div>
@@ -40,11 +40,11 @@
     </div>
   <% end %>
 
-  <% if @expense.receipt_url.present? %>
+  <% if (receipt = safe_external_url(@expense.receipt_url)) %>
     <div style="margin-bottom:16px;">
       <div style="font-size:12px;color:#999;text-transform:uppercase;letter-spacing:1px;">Receipt</div>
       <div style="margin-top:4px;">
-        <%= link_to "📎 View Receipt", @expense.receipt_url, target: "_blank" %>
+        <%= link_to "📎 View Receipt", receipt, target: "_blank", rel: "noopener noreferrer" %>
       </div>
     </div>
   <% end %>
@@ -53,23 +53,40 @@
     <div style="background:#f8f9fa;border-radius:4px;padding:12px;margin-bottom:16px;font-size:13px;color:#666;">
       <strong>Expensify Transaction ID:</strong> <%= @expense.expensify_transaction_id %><br>
       <% if @expense.expensify_report_id.present? %>
-        <strong>Expensify Report ID:</strong> <%= @expense.expensify_report_id %>
+        <strong>Expensify Report ID:</strong> <%= @expense.expensify_report_id %><br>
       <% end %>
+      <% if @expense.expensify_report_status.present? %>
+        <strong>Expensify Report Status:</strong> <%= @expense.expensify_report_status %><br>
+      <% end %>
+      <strong>Reimbursable:</strong> <%= @expense.reimbursable? ? "Yes" : "No (company-paid)" %>
     </div>
   <% end %>
 
-  <% if @expense.synced? %>
+  <div style="background:#f8f9fa;border-radius:4px;padding:12px;margin-bottom:16px;font-size:13px;color:#666;">
+    <strong>Already reimbursed outside Mercury:</strong> <%= @expense.reimbursed_externally? ? "Yes — will be marked paid in Mercury" : "No — sent as an open reimbursement request" %>
+  </div>
+
+  <% if @expense.status_message.present? %>
+    <div style="background:<%= @expense.failed? ? "#f8d7da" : "#e9ecef" %>;color:<%= @expense.failed? ? "#721c24" : "#495057" %>;border-radius:4px;padding:12px;margin-bottom:16px;font-size:13px;">
+      <%= @expense.status_message %>
+    </div>
+  <% end %>
+
+  <% if @expense.in_mercury? %>
     <div style="background:#d4edda;color:#155724;border-radius:4px;padding:12px;margin-bottom:16px;font-size:13px;">
-      ✓ Synced to Mercury at <%= @expense.synced_at.strftime("%B %d, %Y at %I:%M %p") %><br>
-      <% if @expense.mercury_transaction_id.present? %>
-        <strong>Mercury Transaction ID:</strong> <%= @expense.mercury_transaction_id %>
+      <% if @expense.synced_at %>✓ Synced to Mercury at <%= @expense.synced_at.strftime("%B %d, %Y at %I:%M %p") %><br><% end %>
+      <strong>Mercury Reimbursement ID:</strong> <%= @expense.mercury_reimbursement_id %><br>
+      <% if @expense.mercury_marked_paid_at %>
+        <strong>Marked paid outside Mercury:</strong> <%= @expense.mercury_marked_paid_at.strftime("%B %d, %Y at %I:%M %p") %>
       <% end %>
     </div>
   <% end %>
 
   <div style="display:flex;gap:8px;margin-top:8px;">
+    <% unless @expense.in_mercury? %>
     <%= button_to "Delete Expense", expense_path(@expense), method: :delete,
           style: "background:#dc3545;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;",
-          data: { confirm: "Are you sure you want to delete this expense?" } %>
+          form: { data: { turbo_confirm: "Are you sure you want to delete this expense?" } } %>
+    <% end %>
   </div>
 </div>

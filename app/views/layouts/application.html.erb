@@ -40,7 +40,9 @@
       <% else %>
         <div style="display:flex;gap:16px;">
           <a href="<%= login_path %>" style="color:#eee;text-decoration:none;">Sign In</a>
-          <a href="<%= signup_path %>" style="color:#e94560;text-decoration:none;font-weight:bold;">Sign Up</a>
+          <% if User.signups_open? %>
+            <a href="<%= signup_path %>" style="color:#e94560;text-decoration:none;font-weight:bold;">Sign Up</a>
+          <% end %>
         </div>
       <% end %>
     </nav>

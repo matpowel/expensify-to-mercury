@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   get  "signup", to: "users#new",    as: :signup
   post "signup", to: "users#create"
   resources :users, only: [ :edit, :update ]
+  post "settings/verify", to: "users#verify", as: :verify_settings
 
   # Dashboard
   get "dashboard", to: "dashboard#index", as: :dashboard
