@@ -17,7 +17,7 @@ gem "turbo-rails"
 gem "bcrypt", "~> 3.1.7"
 
 # HTTP client for Expensify and Mercury API calls
-gem "faraday", "~> 2.12"
+gem "faraday", "~> 2.16"
 
 # CSV is no longer a default gem as of Ruby 3.4
 gem "csv"
